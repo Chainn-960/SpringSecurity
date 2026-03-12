@@ -1,14 +1,18 @@
 package com.example.SpringSecurity.model;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
 
 @Entity
 public class Users {
 
     @Id
-     private int id;
+    @GeneratedValue
+     private Long id;
     private String username;
+    private String email;
+    private String phone;
     private String password;
 
     
@@ -17,14 +21,14 @@ public class Users {
     /**
      * @return int return the id
      */
-    public int getId() {
+    public Long getId() {
         return id;
     }
 
     /**
      * @param id the id to set
      */
-    public void setId(int id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -56,5 +60,34 @@ public class Users {
         this.password = password;
     }
     
+
+
+    /**
+     * @return String return the email
+     */
+    public String getEmail() {
+        return email;
+    }
+
+    /**
+     * @param email the email to set
+     */
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    /**
+     * @return String return the phone
+     */
+    public String getPhone() {
+        return phone;
+    }
+
+    /**
+     * @param phone the phone to set
+     */
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
 
 }

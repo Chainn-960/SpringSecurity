@@ -1,6 +1,5 @@
 package com.example.SpringSecurity.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -20,37 +19,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
-import com.example.SpringSecurity.service.MyUserDetailsService;
-
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
-    private static final String MyUserDetailsService = null;
-    @Autowired
-    private UserDetailsService userDetailsService;
-
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-
-        http.csrf(csrf -> csrf.disable());
-
-        http.authorizeHttpRequests(auth -> auth
-                .anyRequest().authenticated()
-        );
-
-        http.httpBasic(Customizer.withDefaults());
-
-        http.sessionManagement(session ->
-                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-        );
-
-        return http.build();
-    }
-
     // Password Encoder (BCrypt)
     @Bean
-    public PasswordEncoder passwordEncoder(){
+    public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
@@ -69,19 +44,35 @@ public class SecurityConfig {
 
     // Authentication Provider
     @Bean
-    public AuthenticationProvider authenticationProvider(){
-
+    public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService) {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
-       // provider.setUserDetailsPasswordService((UserDetailsPasswordService) userDetailsService);
-        //provider.setPasswordEncoder(new BCryptPasswordEncoder(strength: 12));
-
-         provider.setMyUserDetailsService(MyUserDetailsService);
-
-        return ;
+        provider.setUserDetailsPasswordService((UserDetailsPasswordService) userDetailsService); // Set the userDetailsService
+        provider.setPasswordEncoder(passwordEncoder());     // Set password encoder
+        return provider;
     }
 
+    // Authentication Manager
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config){
-         return config.getAuthenticationManager();
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
+        return config.getAuthenticationManager();
+    }
+
+    // Security Filter Chain
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+
+        http.csrf(csrf -> csrf.disable());
+
+        http.authorizeHttpRequests(auth -> auth
+                .anyRequest().authenticated()
+        );
+
+        http.httpBasic(Customizer.withDefaults());
+
+        http.sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+        );
+
+        return http.build();
     }
 }
